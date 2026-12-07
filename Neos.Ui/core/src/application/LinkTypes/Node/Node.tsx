@@ -100,6 +100,7 @@ const AnchorTargetSelect: React.FC<AnchorEditorProps<NodeLinkModel, NodeLinkOpti
     const i18n = useI18n();
     const documentNodeId = props.model?.nodeId ?? undefined;
     const anchorTargets = useAnchorTargets(documentNodeId, props.options);
+    const [searchTerm, setSearchTerm] = React.useState("");
     const options = [...anchorTargets.options];
 
     if (
@@ -122,16 +123,24 @@ const AnchorTargetSelect: React.FC<AnchorEditorProps<NodeLinkModel, NodeLinkOpti
                 ? i18n("Sitegeist.Archaeopteryx:LinkTypes.Node:anchorTargets.empty")
                 : i18n("Sitegeist.Archaeopteryx:LinkTypes.Node:anchorTargets.placeholder");
 
+    // The SelectBox does not filter by itself; its threshold is the number of characters to type
+    // before any option is shown, so the search has to start right away
+    const filteredOptions = searchTerm
+        ? options.filter((option) => option.label.toLowerCase().includes(searchTerm.toLowerCase()))
+        : options;
+
     return (
         <SelectBox
             disabled={!documentNodeId || anchorTargets.loading || options.length === 0}
             allowEmpty={true}
             placeholder={placeholder}
-            options={options}
+            options={filteredOptions}
             value={props.value ?? ""}
             onValueChange={(value: string) => props.onChange(value || undefined)}
             displaySearchBox={options.length > 10}
-            threshold={10}
+            searchTerm={searchTerm}
+            onSearchTermChange={setSearchTerm}
+            threshold={0}
             noMatchesFoundLabel={i18n("Neos.Neos:Main:noMatchesFound")}
             searchBoxLeftToTypeLabel={i18n("Neos.Neos:Main:searchBoxLeftToType")}
         />
